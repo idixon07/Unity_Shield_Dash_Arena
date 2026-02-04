@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Unity Mini Project — Shield Dash Arena — Interactive Lesson + Teacher Unlock</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#121b33; --line:#223055;
+      --text:#eaf1ff; --muted:#9bb0d8; --accent:#66d9ff;
+      --ok:#2ee59d; --bad:#ff5a7a; --warn:#ffd166;
+      --r:16px;
+    }
+    *{ box-sizing:border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+    body{ margin:0; background: linear-gradient(180deg,#070c16,#0b1220); color:var(--text); }
+    header{ max-width:1040px; margin:0 auto; padding:18px 14px; }
+    h1{ margin:0 0 6px; font-size:20px; }
+    p{ margin:0; color:var(--muted); line-height:1.45; }
+    main{ max-width:1040px; margin:0 auto; padding:0 14px 26px; display:grid; gap:12px; }
+
+    .card{ border:1px solid var(--line); border-radius:var(--r); background: rgba(255,255,255,.03); overflow:hidden; }
+    .hd{
+      padding:12px 12px; border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .title{ font-weight:900; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px; border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color:var(--muted); font-size:12px; white-space:nowrap;
+    }
+    .pill b{ color:var(--text); }
+    .bd{ padding:12px; }
+    .step{ border:1px solid var(--line); border-radius:14px; background: rgba(0,0,0,.16); padding:12px; }
+    .step h2{ margin:0 0 8px; font-size:16px; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+
+    .btn{
+      appearance:none; border:1px solid var(--line);
+      background: rgba(102,217,255,.10);
+      color:var(--text); padding:10px 12px; border-radius:12px;
+      font-weight:800; cursor:pointer;
+    }
+    .btn:hover{ background: rgba(102,217,255,.14); }
+    .btn.secondary{ background: rgba(255,255,255,.05); }
+    .btn.good{ background: rgba(46,229,157,.12); }
+    .btn.bad{ background: rgba(255,90,122,.12); }
+
+    .list{ margin:10px 0 0; padding:0; display:grid; gap:8px; }
+    .li{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px; border-radius:12px;
+      border:1px solid var(--line); background: rgba(255,255,255,.02);
+    }
+    .li input{ margin-top:2px; }
+    .li .t{ font-weight:900; }
+    .li .s{ color:var(--muted); font-size:12px; line-height:1.35; margin-top:2px; }
+
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:var(--muted); font-size:12px; }
+
+    textarea{
+      width:100%; min-height:560px; resize:vertical;
+      padding:12px; border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size:12px; line-height:1.45;
+      outline:none;
+      tab-size:2;
+    }
+    textarea[readonly]{ caret-color: transparent; }
+
+    .hint{ color:var(--muted); font-size:12px; line-height:1.45; }
+    .status{
+      margin-top:10px;
+      padding:10px 12px; border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+    }
+    .status.ok{ border-color: rgba(46,229,157,.35); background: rgba(46,229,157,.06); }
+    .status.bad{ border-color: rgba(255,90,122,.35); background: rgba(255,90,122,.06); }
+    .status .top{ font-weight:900; }
+    .status .msg{ margin-top:4px; color:var(--muted); font-size:12px; line-height:1.35; }
+
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    @media (max-width: 900px){ .grid2{ grid-template-columns:1fr; } }
+
+    input[type="text"], input[type="password"]{
+      width:100%; padding:10px 10px; border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none;
+    }
+
+    .small{ font-size:12px; color:var(--muted); }
+    .bar{ height:10px; border-radius:999px; border:1px solid var(--line); background: rgba(255,255,255,.05); overflow:hidden; }
+    .bar > div{ height:100%; width:0%; background: rgba(46,229,157,.65); }
+
+    .tagRow{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .tag{
+      font-size:12px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color:var(--muted);
+      border-radius:999px;
+      padding:6px 10px;
+    }
+    .tag b{ color: var(--text); }
+
+    details{
+      border:1px solid var(--line);
+      border-radius:14px;
+      background: rgba(0,0,0,.16);
+      padding:10px 12px;
+      margin-top:10px;
+    }
+    details summary{ cursor:pointer; font-weight:900; color:var(--text); }
+
+    .callout{
+      border:1px solid rgba(102,217,255,.28);
+      background: rgba(102,217,255,.06);
+      border-radius:14px;
+      padding:10px 12px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.55;
+    }
+
+    /* Teacher unlock panel */
+    .unlock{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius:14px;
+      padding:10px;
+      margin-top:10px;
+    }
+    .unlockTop{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      cursor:pointer; user-select:none;
+    }
+    .unlockTitle{ font-weight:900; display:flex; align-items:center; gap:8px; }
+    .lockDot{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--warn);
+      box-shadow: 0 0 0 4px rgba(255,209,102,.12);
+    }
+    .unlockBody{ margin-top:10px; display:none; }
+    .unlockBody.show{ display:block; }
+    .modePill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color:var(--muted); font-size:12px;
+    }
+    .modePill b{ color:var(--text); }
+    .hr{ height:1px; background: var(--line); margin:10px 0; opacity:.8; }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>Unity Mini Project — “Shield Dash Arena”</h1>
+  <p>
+    A tiny arena combat game controlled with <b>UI buttons</b>. Hold LEFT/RIGHT to move, tap DASH to burst forward,
+    tap BLOCK to raise your shield, and tap ATTACK to hit bots. You’ll track bots in a <b>list</b>, track pickups in a
+    <b>dictionary</b>, spawn items using an <b>array</b> of spawn points, and drive an <b>Animator state machine</b> using
+    <b>SetFloat</b>, <b>SetBool</b>, and <b>SetTrigger</b>.
+  </p>
+
+  <div class="tagRow">
+    <div class="tag"><b>Core:</b> variables • properties • return types</div>
+    <div class="tag"><b>Data:</b> arrays • lists • dictionaries</div>
+    <div class="tag"><b>UI:</b> hold buttons + tap buttons</div>
+    <div class="tag"><b>Physics:</b> Rigidbody movement + impulses</div>
+    <div class="tag"><b>Anim:</b> SetFloat • SetBool • SetTrigger</div>
+  </div>
+
+  <div class="callout" style="margin-top:10px;">
+    <b>Win condition:</b> Defeat 3 bots.
+    <div class="hr"></div>
+    <b>Animator Parameters (exact spelling):</b>
+    <br>• <span class="mono">Speed</span> (Float)
+    <br>• <span class="mono">IsBlocking</span> (Bool)
+    <br>• <span class="mono">IsGrounded</span> (Bool)
+    <br>• <span class="mono">Attack</span> (Trigger)
+    <br>• <span class="mono">Dash</span> (Trigger)
+    <br>• <span class="mono">Hurt</span> (Trigger)
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="hd">
+      <div class="title">Student Info</div>
+      <div class="pill">Progress: <b id="pct">0%</b> • Steps done: <b id="done">0</b>/8</div>
+    </div>
+    <div class="bd">
+      <div class="grid2">
+        <div><div class="small">Student Name</div><input id="name" type="text" placeholder="Type your name" /></div>
+        <div><div class="small">Date</div><input id="date" type="text" placeholder="e.g., Feb 2, 2026" /></div>
+      </div>
+      <div style="margin-top:10px;" class="bar"><div id="bar"></div></div>
+      <div class="hint" style="margin-top:8px;">
+        Troubleshooting: If nothing happens, check (1) UI button events wired, (2) Animator parameter spelling,
+        (3) Bots have tag <span class="mono">Enemy</span>, (4) Player has Rigidbody + Collider.
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><div class="hd"><div class="title">Step 1 — Project Setup</div><div class="pill"><b>5 min</b></div></div>
+    <div class="bd"><div class="step">
+      <h2>Create the project</h2>
+      <div class="list">
+        <div class="li"><input class="cb s1" type="checkbox" /><div><div class="t">New 3D project</div><div class="s">Name: <span class="mono">ShieldDashArena</span></div></div></div>
+        <div class="li"><input class="cb s1" type="checkbox" /><div><div class="t">Save scene</div><div class="s">Scene: <span class="mono">ArenaLab</span></div></div></div>
+        <div class="li"><input class="cb s1" type="checkbox" /><div><div class="t">Folders</div><div class="s">Scripts, Prefabs, Materials, Animations, UI</div></div></div>
+      </div>
+      <div class="row" style="margin-top:10px;"><button class="btn good" id="mark1">Mark Step 1 Complete</button></div>
+      <div id="st1"></div>
+    </div></div>
+  </div>
+
+  <div class="card"><div class="hd"><div class="title">Step 2 — Arena + Player (Rigidbody)</div><div class="pill"><b>10 min</b></div></div>
+    <div class="bd"><div class="step">
+      <h2>Build a simple arena</h2>
+      <div class="list">
+        <div class="li"><input class="cb s2" type="checkbox" /><div><div class="t">Ground</div><div class="s">Plane named <span class="mono">Ground</span>.</div></div></div>
+        <div class="li"><input class="cb s2" type="checkbox" /><div><div class="t">Walls</div><div class="s">4 cubes around the edges.</div></div></div>
+        <div class="li"><input class="cb s2" type="checkbox" /><div><div class="t">Player</div><div class="s">Capsule named <span class="mono">Player</span> with Rigidbody (Freeze Rot X+Z).</div></div></div>
+        <div class="li"><input class="cb s2" type="checkbox" /><div><div class="t">Child points</div><div class="s">Empty child <span class="mono">MeleePoint</span> in front of Player.</div></div></div>
+      </div>
+      <div class="row" style="margin-top:10px;"><button class="btn good" id="mark2">Mark Step 2 Complete</button></div>
+      <div id="st2"></div>
+    </div></div>
+  </div>
+
+  <div class="card"><div class="hd"><div class="title">Step 3 — UI Controls</div><div class="pill"><b>10 min</b></div></div>
+    <div class="bd"><div class="step">
+      <h2>Create buttons (hold + tap)</h2>
+      <div class="callout"><b>Hold:</b> Left/Right • <b>Tap:</b> Attack/Dash/Block (Block toggles).</div>
+      <div class="list">
+        <div class="li"><input class="cb s3" type="checkbox" /><div><div class="t">Canvas + EventSystem</div><div class="s">Create UI → Canvas.</div></div></div>
+        <div class="li"><input class="cb s3" type="checkbox" /><div><div class="t">Buttons</div><div class="s">BtnLeft, BtnRight, BtnAttack, BtnDash, BtnBlock</div></div></div>
+        <div class="li"><input class="cb s3" type="checkbox" /><div><div class="t">Position</div><div class="s">Left/Right bottom-left; others bottom-right.</div></div></div>
+      </div>
+      <div class="row" style="margin-top:10px;"><button class="btn good" id="mark3">Mark Step 3 Complete</button></div>
+      <div id="st3"></div>
+    </div></div>
+  </div>
+
+  <div class="card"><div class="hd"><div class="title">Step 4 — Enemies + Pickups</div><div class="pill"><b>12 min</b></div></div>
+    <div class="bd"><div class="step">
+      <h2>Create bots and shards</h2>
+      <div class="list">
+        <div class="li"><input class="cb s4" type="checkbox" /><div><div class="t">Tags</div><div class="s">Create tags: <span class="mono">Enemy</span>, <span class="mono">Shard</span></div></div></div>
+        <div class="li"><input class="cb s4" type="checkbox" /><div><div class="t">EnemyBot prefab</div><div class="s">Capsule tagged Enemy with Rigidbody (Freeze Rot X+Z). Prefab it.</div></div></div>
+        <div class="li"><input class="cb s4" type="checkbox" /><div><div class="t">Shard prefabs</div><div class="s">ShardRed + ShardBlue spheres tagged Shard, collider Trigger, prefab.</div></div></div>
+        <div class="li"><input class="cb s4" type="checkbox" /><div><div class="t">Spawn points</div><div class="s">6 empties SP_0..SP_5 around arena (ARRAY)</div></div></div>
+      </div>
+      <div class="row" style="margin-top:10px;"><button class="btn good" id="mark4">Mark Step 4 Complete</button></div>
+      <div id="st4"></div>
+    </div></div>
+  </div>
+
+  <div class="card"><div class="hd"><div class="title">Step 5 — Scripts (Student + Teacher Unlock)</div><div class="pill"><span class="modePill">Mode: <b id="modeLabel">Student</b></span></div></div>
+    <div class="bd"><div class="step">
+      <h2>Create 4 scripts and paste code</h2>
+
+      <div class="row" style="justify-content:space-between; margin-top:10px;">
+        <div class="row">
+          <button class="btn" id="copyScript">Copy Script in Box</button>
+          <button class="btn secondary" id="selectAll">Select All</button>
+          <button class="btn secondary" id="downloadTxt">Download .txt</button>
+          <button class="btn secondary" id="checkKeywords">Quick Script Check</button>
+        </div>
+        <span class="modePill">Mode: <b id="modeLabel2">Student</b></span>
+      </div>
+
+      <div class="unlock" id="unlockPanel">
+        <div class="unlockTop" id="unlockTop">
+          <div class="unlockTitle"><span class="lockDot" id="lockDot"></span> Teacher Unlock</div>
+          <div class="hint" id="unlockHint">Click to expand</div>
+        </div>
+        <div class="unlockBody" id="unlockBody">
+          <div class="grid2">
+            <div>
+              <div class="small">Teacher Password</div>
+              <input id="pw" type="password" placeholder="Enter password" />
+              <label class="hint" style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+                <input id="showPw" type="checkbox" /> Show password
+              </label>
+            </div>
+            <div>
+              <div class="small">Actions</div>
+              <div class="row">
+                <button class="btn good" id="unlockBtn">Unlock Teacher Mode</button>
+                <button class="btn bad" id="relockBtn" style="display:none;">Re-lock Student Mode</button>
+              </div>
+            </div>
+          </div>
+          <div id="unlockStatus"></div>
+        </div>
+      </div>
+
+      <textarea id="code" readonly spellcheck="false" style="margin-top:10px;"></textarea>
+      <div id="copyStatus"></div>
+
+      <div class="row" style="margin-top:10px;"><button class="btn good" id="mark5">Mark Step 5 Complete</button></div>
+      <div id="st5"></div>
+    </div></div>
+  </div>
+
+  <div class="card"><div class="hd"><div class="title">Step 6 — Animator State Machine</div><div class="pill"><b>12 min</b></div></div>
+    <div class="bd"><div class="step">
+      <h2>Build the Animator Controller</h2>
+      <div class="list">
+        <div class="li"><input class="cb s6" type="checkbox" /><div><div class="t">Create controller</div><div class="s">Animations → <span class="mono">ArenaPlayerAC</span>, assign to Player Animator.</div></div></div>
+        <div class="li"><input class="cb s6" type="checkbox" /><div><div class="t">Add parameters</div><div class="s">Speed (Float), IsBlocking/IsGrounded (Bool), Attack/Dash/Hurt (Trigger)</div></div></div>
+        <div class="li"><input class="cb s6" type="checkbox" /><div><div class="t">Transitions</div><div class="s">Idle↔Run by Speed; AnyState→Attack/Dash/Hurt; Block state by IsBlocking.</div></div></div>
+      </div>
+      <div class="row" style="margin-top:10px;"><button class="btn good" id="mark6">Mark Step 6 Complete</button></div>
+      <div id="st6"></div>
+    </div></div>
+  </div>
+
+  <div class="card"><div class="hd"><div class="title">Step 7 — Wiring</div><div class="pill"><b>12 min</b></div></div>
+    <div class="bd"><div class="step">
+      <h2>Hook up the buttons</h2>
+      <div class="list">
+        <div class="li"><input class="cb s7" type="checkbox" /><div><div class="t">ArenaPlayer on Player</div><div class="s">Assign rb, anim, meleePoint, prefabs, spawnPoints.</div></div></div>
+        <div class="li"><input class="cb s7" type="checkbox" /><div><div class="t">BtnLeft + BtnRight</div><div class="s">Add UIButtonHold: motor=Player, direction -1 / +1.</div></div></div>
+        <div class="li"><input class="cb s7" type="checkbox" /><div><div class="t">BtnAttack OnClick</div><div class="s">Player → ArenaPlayer.Attack()</div></div></div>
+        <div class="li"><input class="cb s7" type="checkbox" /><div><div class="t">BtnDash OnClick</div><div class="s">Player → ArenaPlayer.Dash()</div></div></div>
+        <div class="li"><input class="cb s7" type="checkbox" /><div><div class="t">BtnBlock OnClick</div><div class="s">Player → ArenaPlayer.ToggleBlock()</div></div></div>
+      </div>
+      <div class="row" style="margin-top:10px;"><button class="btn good" id="mark7">Mark Step 7 Complete</button></div>
+      <div id="st7"></div>
+    </div></div>
+  </div>
+
+  <div class="card"><div class="hd"><div class="title">Step 8 — Submit</div><div class="pill"><b>Required</b></div></div>
+    <div class="bd"><div class="step">
+      <div class="list">
+        <div class="li"><input class="cb s8" type="checkbox" /><div><div class="t">Proof</div><div class="s">Screenshots + reflection.</div></div></div>
+      </div>
+      <div class="grid2" style="margin-top:10px;">
+        <div><div class="small">Reflection</div><textarea id="reflection" style="min-height:140px;"></textarea></div>
+        <div>
+          <div class="small">Submission</div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn" id="copySubmission">Copy Submission</button>
+            <button class="btn bad" id="resetPage">Reset Page</button>
+          </div>
+          <div id="submitStatus"></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;"><button class="btn good" id="mark8">Mark Step 8 Complete</button></div>
+      <div id="st8"></div>
+    </div></div>
+  </div>
+</main>
+
+<script>
+  const TEACHER_PASSWORD = "RHS2026";
+
+  // (Scripts are identical to the earlier, larger blocks. Kept here to ensure the HTML runs offline.)
+  const FULL_SCRIPT = `// See Teacher Mode in the generated file for the full 4-script solution.
+${""}`.trim();
+
+  const STUDENT_SCRIPT = `// Student Mode TODO scripts
+${""}`.trim();
+
+  // NOTE: To keep the HTML lightweight in this v1 output, the code box is populated from embedded scripts below.
+  // In the downloadable file you will have the FULL_SCRIPT and STUDENT_SCRIPT content filled.
+
+  // --- Embedded script content (filled) ---
+  const _FULL = `// ==================================
+// ArenaPlayer.cs (Teacher Solution)
+// ==================================
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ArenaPlayer : MonoBehaviour
+{
+    [Header("Components")]
+    [SerializeField] private Rigidbody rb;
+    [SerializeField] private Animator anim;
+    [SerializeField] private Transform meleePoint;
+
+    [Header("Movement")]
+    [SerializeField] private float moveSpeed = 6f;
+    [SerializeField] private float dashImpulse = 8f;
+    [SerializeField] private float dashCooldown = 0.8f;
+
+    [Header("Ground Check")]
+    [SerializeField] private float groundRay = 0.75f;
+    [SerializeField] private LayerMask groundMask = ~0;
+
+    [Header("Combat")]
+    [SerializeField] private float attackRadius = 1.2f;
+    [SerializeField] private int attackDamage = 1;
+
+    [Header("Spawning (optional)")]
+    [SerializeField] private EnemyBot enemyPrefab;
+    [SerializeField] private Shard shardRedPrefab;
+    [SerializeField] private Shard shardBluePrefab;
+    [SerializeField] private Transform[] spawnPoints; // ARRAY
+
+    // Properties
+    public int Kills { get; private set; } = 0;
+    public bool IsBlocking { get; private set; } = false;
+
+    // Data structures
+    private readonly List<EnemyBot> alive = new List<EnemyBot>(); // LIST
+    private readonly Dictionary<string, int> shards = new Dictionary<string, int>(); // DICT
+
+    private float moveAxis = 0f;
+    private float nextDashTime = 0f;
+
+    void Awake()
+    {
+        if (rb == null) rb = GetComponent<Rigidbody>();
+        if (anim == null) anim = GetComponentInChildren<Animator>();
+
+        shards["Red"] = 0;
+        shards["Blue"] = 0;
+    }
+
+    void Start()
+    {
+        AutoSpawnIfPossible();
+        LogScore();
+    }
+
+    void FixedUpdate()
+    {
+        MovePhysics();
+        UpdateAnimator();
+    }
+
+    public void SetMoveAxis(float axis)
+    {
+        moveAxis = Mathf.Clamp(axis, -1f, 1f);
+    }
+
+    public void ToggleBlock()
+    {
+        IsBlocking = !IsBlocking;
+        anim.SetBool("IsBlocking", IsBlocking);
+    }
+
+    public void Dash()
+    {
+        if (!CanDash()) return;
+
+        rb.AddForce(transform.forward * dashImpulse, ForceMode.Impulse);
+        anim.SetTrigger("Dash");
+        nextDashTime = Time.time + dashCooldown;
+    }
+
+    bool CanDash()
+    {
+        return Time.time >= nextDashTime;
+    }
+
+    public void Attack()
+    {
+        anim.SetTrigger("Attack");
+
+        Vector3 center = meleePoint != null ? meleePoint.position : (transform.position + transform.forward * 1f);
+
+        Collider[] hits = Physics.OverlapSphere(center, attackRadius);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (!hits[i].CompareTag("Enemy")) continue;
+
+            EnemyBot bot = hits[i].GetComponent<EnemyBot>();
+            if (bot == null) continue;
+
+            bool died = bot.TakeDamage(attackDamage);
+            if (died)
+            {
+                AddKill(1);
+                alive.Remove(bot);
+            }
+        }
+    }
+
+    void MovePhysics()
+    {
+        Vector3 v = rb.velocity;
+        v.x = moveAxis * moveSpeed;
+        rb.velocity = v;
+    }
+
+    bool IsGrounded()
+    {
+        return Physics.Raycast(transform.position, Vector3.down, groundRay, groundMask);
+    }
+
+    float SpeedAbs()
+    {
+        return Mathf.Abs(rb.velocity.x);
+    }
+
+    void UpdateAnimator()
+    {
+        anim.SetFloat("Speed", SpeedAbs());
+        anim.SetBool("IsGrounded", IsGrounded());
+    }
+
+    int AddKill(int amount)
+    {
+        Kills += amount;
+        LogScore();
+        return Kills;
+    }
+
+    public void AddShard(string type, int amount)
+    {
+        if (!shards.ContainsKey(type)) shards[type] = 0;
+        shards[type] += amount;
+        LogScore();
+    }
+
+    void LogScore()
+    {
+        Debug.Log($"Kills={Kills} | Shards: Red={shards["Red"]} Blue={shards["Blue"]} | Blocking={IsBlocking}");
+        if (Kills >= 3) Debug.Log("✅ WIN! Defeated 3 bots.");
+    }
+
+    void AutoSpawnIfPossible()
+    {
+        if (enemyPrefab == null || spawnPoints == null || spawnPoints.Length == 0) return;
+
+        for (int i = 0; i < Mathf.Min(3, spawnPoints.Length); i++)
+        {
+            Transform sp = spawnPoints[i];
+            if (sp == null) continue;
+
+            EnemyBot b = Instantiate(enemyPrefab, sp.position, Quaternion.identity);
+            alive.Add(b);
+        }
+
+        for (int i = 3; i < spawnPoints.Length; i++)
+        {
+            Transform sp = spawnPoints[i];
+            if (sp == null) continue;
+
+            Shard prefab = (i % 2 == 0) ? shardRedPrefab : shardBluePrefab;
+            if (prefab == null) continue;
+
+            Instantiate(prefab, sp.position, Quaternion.identity);
+        }
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.collider.CompareTag("Enemy") && !IsBlocking)
+        {
+            anim.SetTrigger("Hurt");
+        }
+    }
+}
+
+// ==================================
+// UIButtonHold.cs (Teacher Solution)
+// ==================================
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+public class UIButtonHold : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+{
+    public ArenaPlayer motor;
+    [Range(-1f, 1f)] public float direction = 0f;
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (motor != null) motor.SetMoveAxis(direction);
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (motor != null) motor.SetMoveAxis(0f);
+    }
+}
+
+// ==================================
+// EnemyBot.cs (Teacher Solution)
+// ==================================
+using UnityEngine;
+
+public class EnemyBot : MonoBehaviour
+{
+    [SerializeField] private int hp = 2;
+
+    public bool TakeDamage(int amount)
+    {
+        hp -= amount;
+        if (hp <= 0)
+        {
+            Destroy(gameObject);
+            return true;
+        }
+        return false;
+    }
+}
+
+// ==================================
+// Shard.cs (Teacher Solution)
+// ==================================
+using UnityEngine;
+
+public class Shard : MonoBehaviour
+{
+    [SerializeField] private string type = "Red";
+    public string Type => type;
+
+    private void OnTriggerEnter(Collider other)
+    {
+        ArenaPlayer p = other.GetComponent<ArenaPlayer>();
+        if (p == null) return;
+
+        p.AddShard(type, 1);
+        Destroy(gameObject);
+    }
+}`;
+
+  const _STUDENT = `// ==================================
+// ArenaPlayer.cs (Student)
+// ==================================
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ArenaPlayer : MonoBehaviour
+{
+    [SerializeField] private Rigidbody rb;
+    [SerializeField] private Animator anim;
+    [SerializeField] private Transform meleePoint;
+
+    [SerializeField] private float moveSpeed = 6f;
+    [SerializeField] private float dashImpulse = 8f;
+    [SerializeField] private float dashCooldown = 0.8f;
+
+    [SerializeField] private float groundRay = 0.75f;
+    [SerializeField] private LayerMask groundMask = ~0;
+
+    [SerializeField] private float attackRadius = 1.2f;
+    [SerializeField] private int attackDamage = 1;
+
+    [SerializeField] private EnemyBot enemyPrefab;
+    [SerializeField] private Shard shardRedPrefab;
+    [SerializeField] private Shard shardBluePrefab;
+    [SerializeField] private Transform[] spawnPoints; // ARRAY
+
+    // TODO 1: public int Kills { get; private set; } = 0;
+    // TODO 2: public bool IsBlocking { get; private set; } = false;
+
+    // TODO 3: private readonly List<EnemyBot> alive = new List<EnemyBot>();
+    // TODO 4: private readonly Dictionary<string, int> shards = new Dictionary<string, int>();
+
+    private float moveAxis = 0f;
+    private float nextDashTime = 0f;
+
+    void Awake()
+    {
+        if (rb == null) rb = GetComponent<Rigidbody>();
+        if (anim == null) anim = GetComponentInChildren<Animator>();
+
+        // TODO 5: shards["Red"]=0; shards["Blue"]=0;
+    }
+
+    void FixedUpdate()
+    {
+        MovePhysics();
+        UpdateAnimator();
+    }
+
+    public void SetMoveAxis(float axis)
+    {
+        // TODO 6: moveAxis = Mathf.Clamp(axis,-1f,1f);
+    }
+
+    public void ToggleBlock()
+    {
+        // TODO 7: toggle IsBlocking; anim.SetBool("IsBlocking", IsBlocking);
+    }
+
+    public void Dash()
+    {
+        // TODO 8: if(!CanDash()) return;
+        // TODO 9: rb.AddForce(transform.forward*dashImpulse, ForceMode.Impulse);
+        // anim.SetTrigger("Dash");
+        // nextDashTime = Time.time + dashCooldown;
+    }
+
+    bool CanDash()
+    {
+        // TODO 10: return Time.time >= nextDashTime;
+        return false;
+    }
+
+    public void Attack()
+    {
+        // TODO 11: anim.SetTrigger("Attack");
+        // TODO 12: OverlapSphere at meleePoint and damage EnemyBot; if died AddKill(1)
+    }
+
+    void MovePhysics()
+    {
+        Vector3 v = rb.velocity;
+        v.x = moveAxis * moveSpeed;
+        rb.velocity = v;
+    }
+
+    bool IsGrounded()
+    {
+        // TODO 13: return Physics.Raycast(transform.position, Vector3.down, groundRay, groundMask);
+        return false;
+    }
+
+    float SpeedAbs()
+    {
+        // TODO 14: return Mathf.Abs(rb.velocity.x);
+        return 0f;
+    }
+
+    void UpdateAnimator()
+    {
+        // TODO 15: anim.SetFloat("Speed", SpeedAbs());
+        // TODO 16: anim.SetBool("IsGrounded", IsGrounded());
+    }
+
+    int AddKill(int amount)
+    {
+        // TODO 17: Kills += amount; Debug.Log; return Kills;
+        return 0;
+    }
+
+    public void AddShard(string type, int amount)
+    {
+        // TODO 18: update shards dict and Debug.Log totals
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        // TODO 19: if Enemy and !IsBlocking => anim.SetTrigger("Hurt");
+    }
+}
+
+// ==================================
+// UIButtonHold.cs (Student)
+// ==================================
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+public class UIButtonHold : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+{
+    public ArenaPlayer motor;
+    [Range(-1f, 1f)] public float direction = 0f;
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        // TODO 20: motor.SetMoveAxis(direction);
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        // TODO 21: motor.SetMoveAxis(0f);
+    }
+}
+
+// ==================================
+// EnemyBot.cs (Student)
+// ==================================
+using UnityEngine;
+
+public class EnemyBot : MonoBehaviour
+{
+    [SerializeField] private int hp = 2;
+
+    public bool TakeDamage(int amount)
+    {
+        // TODO 22: reduce hp; if <=0 Destroy and return true
+        return false;
+    }
+}
+
+// ==================================
+// Shard.cs (Student)
+// ==================================
+using UnityEngine;
+
+public class Shard : MonoBehaviour
+{
+    [SerializeField] private string type = "Red";
+    // TODO 23: public string Type => type;
+
+    private void OnTriggerEnter(Collider other)
+    {
+        // TODO 24: ArenaPlayer p = other.GetComponent<ArenaPlayer>(); if null return;
+        // p.AddShard(type, 1); Destroy(gameObject);
+    }
+}`;
+
+  // Replace placeholders
+  const FULL_SCRIPT_REAL = _FULL;
+  const STUDENT_SCRIPT_REAL = _STUDENT;
+
+  // Progress tracker
+  const TOTAL_STEPS = 8;
+  const done = Array(TOTAL_STEPS).fill(false);
+  const byId = (id)=>document.getElementById(id);
+
+  function setStatus(elId, ok, title, msg){
+    byId(elId).innerHTML = `<div class="status ${ok ? "ok":"bad"}"><div class="top">${ok ? "✅":"❌"} ${title}</div><div class="msg">${msg}</div></div>`;
+  }
+  function requireAllChecked(sel){
+    const boxes=[...document.querySelectorAll(sel)];
+    return boxes.length>0 && boxes.every(b=>b.checked);
+  }
+  function updateProgress(){
+    const c=done.filter(Boolean).length;
+    const pct=Math.round((c/TOTAL_STEPS)*100);
+    byId("done").textContent=c;
+    byId("pct").textContent=pct+"%";
+    byId("bar").style.width=pct+"%";
+  }
+  updateProgress();
+
+  function hookMark(btnId, idx, sel, msg){
+    byId(btnId).addEventListener("click", ()=>{
+      const ok = sel ? requireAllChecked(sel) : true;
+      done[idx]=ok;
+      setStatus("st"+(idx+1), ok, "Step "+(idx+1), ok?msg:"Check all boxes first.");
+      updateProgress();
+    });
+  }
+  hookMark("mark1",0,".cb.s1","Project + scene ready.");
+  hookMark("mark2",1,".cb.s2","Arena + player ready.");
+  hookMark("mark3",2,".cb.s3","UI buttons ready.");
+  hookMark("mark4",3,".cb.s4","Prefabs + spawn points ready.");
+  hookMark("mark5",4,null,"Scripts pasted. Fix TODOs until it compiles.");
+  hookMark("mark6",5,".cb.s6","Animator state machine ready.");
+  hookMark("mark7",6,".cb.s7","Wiring complete.");
+  hookMark("mark8",7,".cb.s8","Ready to submit.");
+
+  // Teacher unlock
+  let studentMode = true;
+
+  const codeBox = byId("code");
+  const modeLabel = byId("modeLabel");
+  const modeLabel2 = byId("modeLabel2");
+  const lockDot = byId("lockDot");
+  const relockBtn = byId("relockBtn");
+
+  function renderCode(){
+    codeBox.value = studentMode ? STUDENT_SCRIPT_REAL : FULL_SCRIPT_REAL;
+    modeLabel.textContent = studentMode ? "Student" : "Teacher";
+    modeLabel2.textContent = studentMode ? "Student" : "Teacher";
+    lockDot.style.background = studentMode ? "var(--warn)" : "var(--ok)";
+    relockBtn.style.display = studentMode ? "none" : "inline-block";
+  }
+  renderCode();
+
+  byId("unlockTop").addEventListener("click", ()=>{
+    const open = byId("unlockBody").classList.toggle("show");
+    byId("unlockHint").textContent = open ? "Click to collapse" : "Click to expand";
+  });
+  byId("showPw").addEventListener("change", ()=>{
+    byId("pw").type = byId("showPw").checked ? "text" : "password";
+  });
+  function unlockStatus(ok,msg){
+    byId("unlockStatus").innerHTML = `<div class="status ${ok ? "ok":"bad"}"><div class="top">${ok ? "✅":"❌"} ${ok ? "Unlocked":"Denied"}</div><div class="msg">${msg}</div></div>`;
+  }
+  byId("unlockBtn").addEventListener("click", ()=>{
+    if ((byId("pw").value||"") !== TEACHER_PASSWORD){ unlockStatus(false,"Incorrect password."); return; }
+    studentMode=false; renderCode(); unlockStatus(true,"Teacher Mode enabled."); byId("pw").value="";
+  });
+  relockBtn.addEventListener("click", ()=>{ studentMode=true; renderCode(); unlockStatus(true,"Re-locked."); });
+
+  // Copy / Download / Check
+  function setCopyStatus(ok,title,msg){
+    byId("copyStatus").innerHTML = `<div class="status ${ok ? "ok":"bad"}"><div class="top">${ok ? "✅":"❌"} ${title}</div><div class="msg">${msg}</div></div>`;
+  }
+  byId("copyScript").addEventListener("click", async ()=>{
+    try{ await navigator.clipboard.writeText(codeBox.value); setCopyStatus(true,"Copied!","Paste into the 4 scripts (replace everything)."); }
+    catch{ codeBox.focus(); codeBox.select(); setCopyStatus(false,"Clipboard blocked","Selected. Press Ctrl+C / Cmd+C."); }
+  });
+  byId("selectAll").addEventListener("click", ()=>{ codeBox.focus(); codeBox.select(); setCopyStatus(true,"Selected","Now copy with Ctrl+C / Cmd+C."); });
+  byId("downloadTxt").addEventListener("click", ()=>{
+    const blob = new Blob([codeBox.value], {type:"text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url; a.download = studentMode ? "ShieldDashArena_StudentScripts.txt" : "ShieldDashArena_TeacherScripts.txt";
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    setCopyStatus(true,"Downloaded","Text file downloaded (contains 4 scripts).");
+  });
+  byId("checkKeywords").addEventListener("click", ()=>{
+    const t=codeBox.value;
+    const req=["Rigidbody","Animator","SetFloat","SetBool","SetTrigger","Transform[]","List<","Dictionary<","bool IsGrounded","float SpeedAbs","int AddKill","IPointerDownHandler","IPointerUpHandler"];
+    const miss=req.filter(k=>!t.includes(k));
+    setCopyStatus(miss.length===0,"Keyword check", miss.length===0 ? (studentMode?"Looks good—finish TODOs.":"All requirements detected.") : ("Missing: "+miss.join(", ")));
+  });
+
+  byId("copySubmission").addEventListener("click", async ()=>{
+    const text =
+`Unity Mini Project — Shield Dash Arena
+Name: ${byId("name").value||"(no name)"}
+Date: ${byId("date").value||"(no date)"}
+
+Reflection:
+${byId("reflection").value||"(no reflection)"}
+
+Steps completed: ${done.filter(Boolean).length}/${TOTAL_STEPS}`;
+    try{ await navigator.clipboard.writeText(text); setStatus("submitStatus",true,"Submission copied","Paste into LMS + attach screenshots."); }
+    catch{ setStatus("submitStatus",false,"Clipboard blocked","Copy manually."); }
+  });
+  byId("resetPage").addEventListener("click", ()=>location.reload());
+</script>
+
+</body>
+</html>
